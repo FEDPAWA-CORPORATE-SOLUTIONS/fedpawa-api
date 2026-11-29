@@ -1,12 +1,10 @@
 <?php
 
 // ============================================================================
-// Chargement de mail.env comme source de secours pour les variables SMTP/IMAP.
-// Les identifiants définis dans mail.env (ex: MAIL_HOST=mail.privatemail.com)
-// ne sont lus par aucun service par défaut : seul ImapMailService les charge,
-// et uniquement pour la réception IMAP. Ce bloc les met dans l'environnement
-// avant que config/mail.php ne les lise via env(), afin que le mailer sortant
-// (Laravel Mail facade) puisse les utiliser pour envoyer de vrais courriels.
+// Chargement de mail.env comme SOURCE UNIQUE de vérité pour SMTP/IMAP.
+// Les identifiants définis dans mail.env écrasent systématiquement toute
+// variable déjà définie dans .env ou l'environnement serveur.
+// mail.env est le seul fichier de référence pour les identifiants SMTP/IMAP.
 // ============================================================================
 $__mailEnvPath = base_path('mail.env');
 if (file_exists($__mailEnvPath)) {
@@ -22,11 +20,9 @@ if (file_exists($__mailEnvPath)) {
         if (preg_match('/^["\'](.*)["\']$/', $__value, $__m)) {
             $__value = $__m[1];
         }
-        // Ne pas écraser une variable déjà définie dans .env ou l'environnement serveur
-        if (!env($__key)) {
-            $_ENV[$__key] = $__value;
-            $_SERVER[$__key] = $__value;
-        }
+        // Écraser systématiquement : mail.env est la source unique de vérité
+        $_ENV[$__key] = $__value;
+        $_SERVER[$__key] = $__value;
     }
     unset($__lines, $__line, $__key, $__value, $__m);
 }
