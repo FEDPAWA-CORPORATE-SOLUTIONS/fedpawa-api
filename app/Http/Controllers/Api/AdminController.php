@@ -542,7 +542,7 @@ class AdminController extends Controller
     /** Client admin lié au token Sanctum (parité $_SESSION['admin_id']). */
     private function adminId(Request $request): ?int
     {
-        $user = $request->user();
+        $user = $request->user('sanctum');
         if (! $user) {
             return null;
         }
@@ -553,7 +553,7 @@ class AdminController extends Controller
 
     private function adminEmail(Request $request): string
     {
-        return (string) ($request->user()?->email ?? '');
+        return (string) ($request->user('sanctum')?->email ?? '');
     }
 
     /** Déverrouillage actif (< 10 min) — parité $_SESSION['template_edit_unlocked']. */

@@ -16,7 +16,7 @@ class CheckAdminRole
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $user = $request->user();
+        $user = $request->user('sanctum');
         if (! $user) {
             return response()->json(['error' => 'Connexion requise', 'login_required' => true], 401);
         }
