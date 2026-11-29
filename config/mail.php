@@ -1,5 +1,38 @@
 <?php
 
+// ============================================================================
+// Chargement de mail.env comme source de secours pour les variables SMTP/IMAP.
+// Les identifiants définis dans mail.env (ex: MAIL_HOST=mail.privatemail.com)
+// ne sont lus par aucun service par défaut : seul ImapMailService les charge,
+// et uniquement pour la réception IMAP. Ce bloc les met dans l'environnement
+// avant que config/mail.php ne les lise via env(), afin que le mailer sortant
+// (Laravel Mail facade) puisse les utiliser pour envoyer de vrais courriels.
+// ============================================================================
+$__mailEnvPath = base_path('mail.env');
+if (file_exists($__mailEnvPath)) {
+    $__lines = file($__mailEnvPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    foreach ($__lines as $__line) {
+        $__line = trim($__line);
+        if ($__line === '' || strpos($__line, '#') === 0 || strpos($__line, '=') === false) {
+            continue;
+        }
+        [$__key, $__value] = explode('=', $__line, 2);
+        $__key = trim($__key);
+        $__value = trim($__value);
+        if (preg_match('/^["\'](.*)["\']$/', $__value, $__m)) {
+            $__value = $__m[1];
+        }
+        // Ne pas écraser une variable déjà définie dans .env ou l'environnement serveur
+        if (!env($__key)) {
+            $_ENV[$__key] = $__value;
+            $_SERVER[$__key] = $__value;
+        }
+    }
+    unset($__lines, $__line, $__key, $__value, $__m);
+}
+unset($__mailEnvPath);
+// ============================================================================
+
 return [
 
     /*
