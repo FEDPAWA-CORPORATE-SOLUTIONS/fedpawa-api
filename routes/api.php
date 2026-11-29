@@ -27,6 +27,7 @@ use App\Http\Controllers\Api\PortantSignController;
 use App\Http\Controllers\Api\ResendWebhookController;
 use App\Http\Controllers\Api\PrivateEmailWebhookController;
 use App\Http\Middleware\CheckAdminRole;
+use App\Http\Middleware\ResolveAdminToken;
 use App\Services\ImapMailService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -208,7 +209,7 @@ Route::prefix('v1')->group(function (): void {
     // ===== Fin section PUBLICATIONS =====
 
     // ===== Section RESEND-MAIL (CONTRAT-MAIL.md §2) — boîte de réception admin =====
-    Route::middleware('auth:sanctum')->group(function (): void {
+    Route::middleware(ResolveAdminToken::class)->middleware('auth:sanctum')->group(function (): void {
         Route::middleware(CheckAdminRole::class)->prefix('admin')->group(function (): void {
             Route::get('/mails', [AdminMailController::class, 'index']);
             Route::get('/mails/count', [AdminMailController::class, 'count']);
