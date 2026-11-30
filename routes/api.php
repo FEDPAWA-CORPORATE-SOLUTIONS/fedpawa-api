@@ -251,6 +251,7 @@ Route::prefix('v1')->group(function (): void {
                     if (!$existing) {
                         \App\Models\MailRecu::create([
                             'message_id' => $full['message_id'] ?? (string) $m['uid'],
+                            'resend_email_id' => $full['message_id'] ?? (string) $m['uid'],
                             'expediteur' => $full['expediteur'] ?? $m['expediteur'],
                             'destinataires' => [$full['destinataire'] ?? ''],
                             'sujet' => $full['sujet'] ?? $m['sujet'],
