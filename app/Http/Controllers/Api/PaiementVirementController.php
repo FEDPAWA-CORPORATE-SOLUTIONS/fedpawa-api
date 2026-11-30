@@ -42,11 +42,11 @@ class PaiementVirementController extends Controller
             'draft_id' => $draftId,
             'montant' => $montant,
             'devise' => $devise,
-            'titulaire_compte' => null,
-            'banque_origine' => null,
-            'derniers_chiffres_compte' => null,
-            'reference_transaction' => null,
-            'preuve_path' => null,
+            'titulaire_compte' => '',
+            'banque_origine' => '',
+            'derniers_chiffres_compte' => '',
+            'reference_transaction' => '',
+            'preuve_path' => '',
             'statut' => 'en_attente',
             'date_soumission' => now(),
         ]);
@@ -115,7 +115,11 @@ class PaiementVirementController extends Controller
                 'date_soumission' => now(),
             ]);
 
-        AuditLogger::log('PAIEMENT_VIREMENT_PREUVE', $user->id, 'client', 'Preuve virement uploadée pour draft #' . $draftId);
+        try {
+            AuditLogger::log('PAIEMENT_VIREMENT_PREUVE', $user->id, 'client', 'Preuve virement uploadée pour draft #' . $draftId);
+        } catch (\Throwable $e) {
+            // L'audit est non bloquant
+        }
 
         return response()->json([
             'status' => 'preuve_upload',
@@ -273,7 +277,11 @@ class PaiementVirementController extends Controller
                 'valide_par' => $user->id,
             ]);
 
-        AuditLogger::log('PAIEMENT_VIREMENT_VALIDE', $user->id, 'admin', 'Virement #' . $id . ' validé');
+        try {
+            AuditLogger::log('PAIEMENT_VIREMENT_VALIDE', $user->id, 'admin', 'Virement #' . $id . ' validé');
+        } catch (\Throwable $e) {
+            // L'audit est non bloquant
+        }
 
         return response()->json([
             'status' => 'valide',
@@ -317,7 +325,11 @@ class PaiementVirementController extends Controller
                 'motif_rejet' => $request->string('motif_rejet'),
             ]);
 
-        AuditLogger::log('PAIEMENT_VIREMENT_REJETE', $user->id, 'admin', 'Virement #' . $id . ' rejeté');
+        try {
+            AuditLogger::log('PAIEMENT_VIREMENT_REJETE', $user->id, 'admin', 'Virement #' . $id . ' rejeté');
+        } catch (\Throwable $e) {
+            // L'audit est non bloquant
+        }
 
         return response()->json([
             'status' => 'rejete',
