@@ -169,6 +169,79 @@ class PaiementVirementController extends Controller
         ]);
     }
 
+    /** GET /api/v1/admin/paiements-virements/{id}/detail
+     * Détail complet d'un virement avec sa preuve.
+     */
+    public function detail(Request $request, int $id): JsonResponse
+    {
+        $user = $request->user();
+
+        $isAdmin = DB::table('admins')->where('email', $user->email)->exists()
+            || DB::table('clients')->where('email', $user->email)->where('role', 'admin')->exists();
+
+        if (!$isAdmin) {
+            return response()->json(['error' => 'Accès administrateur requis.'], 403);
+        }
+
+        $virement = DB::table('paiements_virements as pv')
+            ->join('clients as c', 'c.id', '=', 'pv.client_id')
+            ->select(
+                'pv.id',
+                'pv.client_id',
+                'c.nom as client_nom',
+                'c.email as client_email',
+                'c.entreprise',
+                'pv.montant',
+                'pv.devise',
+                'pv.titulaire_compte',
+                'pv.banque_origine',
+                'pv.derniers_chiffres_compte',
+                'pv.reference_transaction',
+                'pv.preuve_path',
+                'pv.statut',
+                'pv.date_soumission',
+                'pv.date_validation',
+                'pv.motif_rejet',
+                'pv.valide_par',
+            )
+            ->where('pv.id', $id)
+            ->first();
+
+        if (!$virement) {
+            return response()->json(['error' => 'Paiement introuvable.'], 404);
+        }
+
+        // Récupérer l'URL complète de la preuve
+        $preuveUrl = null;
+        if ($virement->preuve_path) {
+            $preuveUrl = Storage::url($virement->preuve_path);
+        }
+
+        return response()->json([
+            'virement' => [
+                'id' => $virement->id,
+                'client_id' => $virement->client_id,
+                'client_nom' => $virement->client_nom,
+                'client_email' => $virement->client_email,
+                'client_entreprise' => $virement->entreprise,
+                'montant' => $virement->montant,
+                'devise' => $virement->devise,
+                'titulaire_compte' => $virement->titulaire_compte,
+                'banque_origine' => $virement->banque_origine,
+                'derniers_chiffres_compte' => $virement->derniers_chiffres_compte,
+                'reference_transaction' => $virement->reference_transaction,
+                'preuve_path' => $virement->preuve_path,
+                'preuve_url' => $preuveUrl,
+                'statut' => $virement->statut,
+                'date_soumission' => $virement->date_soumission,
+                'date_validation' => $virement->date_validation,
+                'motif_rejet' => $virement->motif_rejet,
+                'valide_par' => $virement->valide_par,
+                'draft_id' => $virement->draft_id,
+            ],
+        ]);
+    }
+
     /** POST /api/v1/admin/paiements-virements/{id}/valider
      * Valide un virement bancaire (admin).
      */
