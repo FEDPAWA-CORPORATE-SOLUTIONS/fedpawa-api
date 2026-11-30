@@ -298,6 +298,7 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/{draftId}/pay', [SouscriptionNouveauFluxController::class, 'processPayment']);
             Route::post('/{draftId}/paiement-virement/init', [PaiementVirementController::class, 'init']);
             Route::post('/{draftId}/paiement-virement/preuve', [PaiementVirementController::class, 'uploadPreuve']);
+            Route::get('/{draftId}/paiement-virement/status', [PaiementVirementController::class, 'status']);
             Route::get('/{draftId}/resume', [SouscriptionNouveauFluxController::class, 'resumePayment']);
         });
     });

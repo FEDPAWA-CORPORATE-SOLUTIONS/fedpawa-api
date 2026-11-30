@@ -324,4 +324,36 @@ class PaiementVirementController extends Controller
             'message' => 'Virement rejeté.',
         ]);
     }
+
+    /** GET /api/v1/souscription/{draftId}/paiement-virement/status
+     * Récupère le statut d'un virement bancaire pour un draft donné (client).
+     */
+    public function status(Request $request, int $draftId): JsonResponse
+    {
+        $user = $request->user();
+
+        $paiement = DB::table('paiements_virements')
+            ->where('draft_id', $draftId)
+            ->where('client_id', $user->id)
+            ->orderByDesc('id')
+            ->first();
+
+        if (!$paiement) {
+            return response()->json([
+                'status' => 'aucun',
+                'message' => 'Aucun virement trouvé pour ce draft.',
+            ], 404);
+        }
+
+        return response()->json([
+            'status' => $paiement->statut,
+            'statut' => $paiement->statut,
+            'motif_rejet' => $paiement->motif_rejet ?? null,
+            'date_validation' => $paiement->date_validation ?? null,
+            'montant' => $paiement->montant ?? null,
+            'devise' => $paiement->devise ?? null,
+            'reference_transaction' => $paiement->reference_transaction ?? null,
+            'preuve_path' => $paiement->preuve_path ?? null,
+        ]);
+    }
 }
