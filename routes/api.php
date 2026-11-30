@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\ContractSigningController;
 use App\Http\Controllers\Api\SupportController;
 use App\Http\Controllers\Api\WebhookController;
 use App\Http\Controllers\Api\AdminMailController;
+use App\Http\Controllers\Api\PaiementVirementController;
 use App\Http\Controllers\Api\UserCategoryController;
 use App\Http\Controllers\Api\AdminPublicationController;
 use App\Http\Controllers\Api\PublicationController;
@@ -295,9 +296,28 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/{draftId}/request-otp', [SouscriptionNouveauFluxController::class, 'requestSignatureOtp']);
             Route::post('/{draftId}/payment-link', [SouscriptionNouveauFluxController::class, 'sendPaymentLink']);
             Route::post('/{draftId}/pay', [SouscriptionNouveauFluxController::class, 'processPayment']);
+            Route::post('/{draftId}/paiement-virement/init', [PaiementVirementController::class, 'init']);
+            Route::post('/{draftId}/paiement-virement/preuve', [PaiementVirementController::class, 'uploadPreuve']);
             Route::get('/{draftId}/resume', [SouscriptionNouveauFluxController::class, 'resumePayment']);
         });
     });
+
+    // ===== Section PAIEMENTS VIREMENTS (admin) =====
+
+    Route::middleware(ResolveAdminToken::class)->middleware('auth:sanctum')->group(function (): void {
+
+        Route::middleware(CheckAdminRole::class)->group(function (): void {
+
+            Route::get('/admin/paiements-virements/en-attente', [PaiementVirementController::class, 'listeEnAttente']);
+
+            Route::post('/admin/paiements-virements/{id}/valider', [PaiementVirementController::class, 'valider']);
+
+            Route::post('/admin/paiements-virements/{id}/rejeter', [PaiementVirementController::class, 'rejeter']);
+
+        });
+
+    });
+
 
     // Consommation des jetons à usage unique (anti-prefetch) — SANS auth (lien public dans l'email)
     Route::post('/souscription/payment-link/consume', [SouscriptionNouveauFluxController::class, 'consumePaymentLink']);
